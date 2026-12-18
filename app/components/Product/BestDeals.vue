@@ -406,10 +406,10 @@ const openQuickView = (product) => {
 ========================= */
 
 .best-deals {
-  margin: 35px auto 0;
   width: 100%;
-  max-width: 1440px;
-  padding: 0 32px;
+  max-width: 1200px;
+  margin: 35px auto 0;
+  padding: 0 20px;
   box-sizing: border-box;
 }
 

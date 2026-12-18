@@ -153,7 +153,11 @@
 ========================= */
 
 .hero-section {
-  padding-top: 24px;
+  width: 100%;
+  max-width: 1200px;
+  padding: 24px 20px 0;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* =========================

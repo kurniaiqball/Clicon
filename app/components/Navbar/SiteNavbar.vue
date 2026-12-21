@@ -25,8 +25,8 @@ const categoryData = {
     brands: ['All', 'Apple', 'Dell', 'HP', 'Lenovo', 'Asus', 'Acer'],
     products: [
       { name: 'Apple MacBook Pro 14 inch', price: '$1,299', image: '/images/products/macbook.png' },
-      { name: 'Dell Inspiron Laptop', price: '$899', image: '/images/products/dell.png' },
-      { name: 'ASUS VivoBook Laptop', price: '$699', image: '/images/products/asus.png' }
+      { name: 'Dell Inspiron Laptop', price: '$899', image: '/images/products/cctv.png' },
+      { name: 'ASUS VivoBook Laptop', price: '$699', image: '/images/products/cctv.png' }
     ]
   },
 
@@ -34,7 +34,7 @@ const categoryData = {
     brands: ['All', 'Keyboard', 'Mouse', 'Printer', 'Monitor', 'Storage'],
     products: [
       { name: 'Wireless Mechanical Keyboard', price: '$89', image: '/images/products/keyboard.png' },
-      { name: 'Wireless Gaming Mouse', price: '$49', image: '/images/products/mouse.png' },
+      { name: 'Wireless Gaming Mouse', price: '$49', image: '/images/products/cctv.png' },
       { name: '4K Computer Monitor', price: '$299', image: '/images/products/monitor.png' }
     ]
   },
@@ -51,18 +51,18 @@ const categoryData = {
   'Headphone': {
     brands: ['All', 'Sony', 'JBL', 'Apple', 'Samsung', 'Anker'],
     products: [
-      { name: 'Wireless Bluetooth Headphones', price: '$120', image: '/images/products/headphone.png' },
-      { name: 'Premium Noise Cancelling Headphones', price: '$199', image: '/images/products/headphone-premium.png' },
-      { name: 'Wireless Earbuds', price: '$79', image: '/images/products/earbuds.png' }
+      { name: 'Wireless Bluetooth Headphones', price: '$120', image: '/images/products/cctv.png' },
+      { name: 'Premium Noise Cancelling Headphones', price: '$199', image: '/images/products/cctv.png' },
+      { name: 'Wireless Earbuds', price: '$79', image: '/images/products/cctv.png' }
     ]
   },
 
   'Mobile Accessories': {
     brands: ['All', 'Charger', 'Cable', 'Power Bank', 'Case', 'Screen Protector'],
     products: [
-      { name: 'Fast Charging Adapter', price: '$29', image: '/images/products/charger.png' },
-      { name: 'Portable Power Bank', price: '$45', image: '/images/products/powerbank.png' },
-      { name: 'USB Type-C Cable', price: '$15', image: '/images/products/cable.png' }
+      { name: 'Fast Charging Adapter', price: '$29', image: '/images/products/cctv.png' },
+      { name: 'Portable Power Bank', price: '$45', image: '/images/products/cctv.png' },
+      { name: 'USB Type-C Cable', price: '$15', image: '/images/products/cctv.png' }
     ]
   },
 
@@ -70,17 +70,17 @@ const categoryData = {
     brands: ['All', 'PlayStation', 'Xbox', 'Nintendo', 'Gaming'],
     products: [
       { name: 'Xbox Series S Console', price: '$299', image: '/images/products/xbox-s.png' },
-      { name: 'PlayStation 5 Console', price: '$499', image: '/images/products/ps5.png' },
-      { name: 'Nintendo Switch', price: '$249', image: '/images/products/nintendo-switch.png' }
+      { name: 'PlayStation 5 Console', price: '$499', image: '/images/products/cctv.png' },
+      { name: 'Nintendo Switch', price: '$249', image: '/images/products/cctv.png' }
     ]
   },
 
   'Camera & Photo': {
     brands: ['All', 'Canon', 'Sony', 'Nikon', 'Fujifilm'],
     products: [
-      { name: 'Digital Camera', price: '$599', image: '/images/products/camera.png' },
-      { name: 'Professional Camera Lens', price: '$349', image: '/images/products/camera-lens.png' },
-      { name: 'Action Camera', price: '$199', image: '/images/products/action-camera.png' }
+      { name: 'Digital Camera', price: '$599', image: '/images/products/cctv.png' },
+      { name: 'Professional Camera Lens', price: '$349', image: '/images/products/cctv.png' },
+      { name: 'Action Camera', price: '$199', image: '/images/products/cctv.png' }
     ]
   },
 
@@ -89,34 +89,34 @@ const categoryData = {
     products: [
       { name: 'Smart LED Television', price: '$799', image: '/images/products/tv.png' },
       { name: 'Home Audio Speaker', price: '$149', image: '/images/products/speaker.png' },
-      { name: 'Smart Home Appliance', price: '$199', image: '/images/products/home-appliance.png' }
+      { name: 'Smart Home Appliance', price: '$199', image: '/images/products/cctv.png' }
     ]
   },
 
   'Watches & Accessories': {
     brands: ['All', 'Apple', 'Samsung', 'Xiaomi', 'Garmin'],
     products: [
-      { name: 'Smart Watch Series', price: '$199', image: '/images/products/smartwatch.png' },
-      { name: 'Premium Smart Watch', price: '$249', image: '/images/products/smartwatch-premium.png' },
-      { name: 'Fitness Watch', price: '$99', image: '/images/products/fitness-watch.png' }
+      { name: 'Smart Watch Series', price: '$199', image: '/images/products/cctv.png' },
+      { name: 'Premium Smart Watch', price: '$249', image: '/images/products/cctv.png' },
+      { name: 'Fitness Watch', price: '$99', image: '/images/products/cctv.png' }
     ]
   },
 
   'GPS & Navigation': {
     brands: ['All', 'Garmin', 'TomTom', 'Magellan'],
     products: [
-      { name: 'Portable GPS Navigator', price: '$129', image: '/images/products/gps.png' },
-      { name: 'Car Navigation System', price: '$179', image: '/images/products/car-navigation.png' },
-      { name: 'GPS Tracking Device', price: '$59', image: '/images/products/gps-tracker.png' }
+      { name: 'Portable GPS Navigator', price: '$129', image: '/images/products/cctv.png' },
+      { name: 'Car Navigation System', price: '$179', image: '/images/products/cctv.png' },
+      { name: 'GPS Tracking Device', price: '$59', image: '/images/products/cctv.png' }
     ]
   },
 
   'Wearable Technology': {
     brands: ['All', 'Apple', 'Samsung', 'Fitbit', 'Garmin'],
     products: [
-      { name: 'Smart Fitness Band', price: '$79', image: '/images/products/fitness-band.png' },
-      { name: 'Smart Glasses', price: '$199', image: '/images/products/smart-glasses.png' },
-      { name: 'Wearable Smart Device', price: '$149', image: '/images/products/wearable.png' }
+      { name: 'Smart Fitness Band', price: '$79', image: '/images/products/cctv.png' },
+      { name: 'Smart Glasses', price: '$199', image: '/images/products/cctv.png' },
+      { name: 'Wearable Smart Device', price: '$149', image: '/images/products/cctv.png' }
     ]
   }
 }
@@ -174,7 +174,7 @@ const toggleCategories = () => {
           Customer Support
         </NuxtLink>
 
-        <NuxtLink to="/help">
+        <NuxtLink>
           <i class="fa-regular fa-circle-question"></i>
           Need Help
         </NuxtLink>

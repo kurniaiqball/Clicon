@@ -1,6 +1,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import ProductQuickView from './ProductQuickView.vue'
 
 const activeCategory = ref('All Product')
 
@@ -101,6 +102,18 @@ const filteredProducts = computed(() => {
 const selectCategory = (category) => {
   activeCategory.value = category
 }
+
+// QUICK VIEW
+const selectedProduct = ref(null)
+
+const openQuickView = (product) => {
+  selectedProduct.value = product
+}
+
+const handleQuickViewAddToCart = (product) => {
+  console.log('Produk ditambahkan ke keranjang:', product.name)
+  selectedProduct.value = null
+}
 </script>
 
 <template>
@@ -171,7 +184,10 @@ const selectCategory = (category) => {
                   <i class="fa-solid fa-cart-shopping"></i>
                 </button>
 
-                <button title="Quick View">
+                <button
+                  title="Quick View"
+                  @click.stop="openQuickView(product)"
+                >
                   <i class="fa-regular fa-eye"></i>
                 </button>
 
@@ -260,6 +276,14 @@ const selectCategory = (category) => {
       </aside>
 
     </div>
+
+    <!-- SHARED PRODUCT QUICK VIEW -->
+    <ProductQuickView
+      :product="selectedProduct"
+      @close="selectedProduct = null"
+      @add-to-cart="handleQuickViewAddToCart"
+    />
+
   </section>
 </template>
 

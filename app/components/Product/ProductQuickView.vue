@@ -17,11 +17,16 @@ const emit = defineEmits([
   'compare'
 ])
 
+// =========================
+// PRODUCT STATE
+// =========================
+
 const quantity = ref(1)
 const selectedColor = ref(null)
 const selectedSize = ref('')
 const selectedMemory = ref('')
 const selectedStorage = ref('')
+const selectedImage = ref('')
 
 const gallery = computed(() => {
   if (props.product?.gallery?.length) {
@@ -33,8 +38,7 @@ const gallery = computed(() => {
     : []
 })
 
-const selectedImage = ref('')
-
+// Reset pilihan saat produk berubah
 watch(
   () => props.product,
   (product) => {
@@ -48,32 +52,44 @@ watch(
   { immediate: true }
 )
 
-function closeModal() {
+// =========================
+// MODAL ACTIONS
+// =========================
+
+const closeModal = () => {
   emit('close')
 }
 
-function increaseQuantity() {
+const addToCart = () => {
+  emit('add-to-cart', {
+    ...props.product,
+    quantity: quantity.value,
+    selectedColor: selectedColor.value,
+    selectedSize: selectedSize.value,
+    selectedMemory: selectedMemory.value,
+    selectedStorage: selectedStorage.value
+  })
+}
+
+const buyNow = () => {
+  emit('buy-now', {
+    ...props.product,
+    quantity: quantity.value,
+    selectedColor: selectedColor.value,
+    selectedSize: selectedSize.value,
+    selectedMemory: selectedMemory.value,
+    selectedStorage: selectedStorage.value
+  })
+}
+
+const increaseQuantity = () => {
   quantity.value++
 }
 
-function decreaseQuantity() {
+const decreaseQuantity = () => {
   if (quantity.value > 1) {
     quantity.value--
   }
-}
-
-function addToCart() {
-  emit('add-to-cart', {
-    ...props.product,
-    quantity: quantity.value
-  })
-}
-
-function buyNow() {
-  emit('buy-now', {
-    ...props.product,
-    quantity: quantity.value
-  })
 }
 </script>
 
@@ -83,10 +99,16 @@ function buyNow() {
     class="quick-view-overlay"
     @click.self="closeModal"
   >
+
     <div class="quick-view-modal">
 
       <!-- CLOSE BUTTON -->
-      <button class="close-button" @click="closeModal">
+      <button
+        class="close-button"
+        @click="closeModal"
+        aria-label="Close Quick View"
+        title="Close"
+      >
         <i class="fa-solid fa-xmark"></i>
       </button>
 
@@ -95,6 +117,7 @@ function buyNow() {
         <!-- LEFT: PRODUCT GALLERY -->
         <div class="gallery-section">
 
+          <!-- MAIN IMAGE -->
           <div class="main-image">
             <img
               :src="selectedImage || product.image"
@@ -102,34 +125,46 @@ function buyNow() {
             >
           </div>
 
+          <!-- THUMBNAILS -->
           <div class="thumbnail-wrapper">
+
             <button
               v-if="gallery.length > 5"
               class="gallery-arrow"
               @click="selectedImage = gallery[0]"
+              aria-label="First image"
             >
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
             <div class="thumbnail-list">
+
               <button
                 v-for="(image, index) in gallery"
                 :key="index"
                 class="thumbnail"
-                :class="{ active: selectedImage === image }"
+                :class="{
+                  active: selectedImage === image
+                }"
                 @click="selectedImage = image"
               >
-                <img :src="image" :alt="product.name">
+                <img
+                  :src="image"
+                  :alt="`${product.name} ${index + 1}`"
+                >
               </button>
+
             </div>
 
             <button
               v-if="gallery.length > 5"
               class="gallery-arrow"
               @click="selectedImage = gallery[gallery.length - 1]"
+              aria-label="Last image"
             >
               <i class="fa-solid fa-chevron-right"></i>
             </button>
+
           </div>
 
         </div>
@@ -138,7 +173,11 @@ function buyNow() {
         <div class="details-section">
 
           <!-- RATING -->
-          <div v-if="product.rating" class="rating-row">
+          <div
+            v-if="product.rating"
+            class="rating-row"
+          >
+
             <div class="stars">
               <i
                 v-for="star in 5"
@@ -152,6 +191,7 @@ function buyNow() {
             <span v-if="product.reviews">
               ({{ product.reviews }} User feedback)
             </span>
+
           </div>
 
           <!-- PRODUCT NAME -->
@@ -163,7 +203,8 @@ function buyNow() {
           <div class="product-information">
 
             <div v-if="product.sku">
-              Sku: <strong>{{ product.sku }}</strong>
+              Sku:
+              <strong>{{ product.sku }}</strong>
             </div>
 
             <div v-if="product.availability">
@@ -174,11 +215,13 @@ function buyNow() {
             </div>
 
             <div v-if="product.brand">
-              Brand: <strong>{{ product.brand }}</strong>
+              Brand:
+              <strong>{{ product.brand }}</strong>
             </div>
 
             <div v-if="product.category">
-              Category: <strong>{{ product.category }}</strong>
+              Category:
+              <strong>{{ product.category }}</strong>
             </div>
 
           </div>
@@ -190,11 +233,17 @@ function buyNow() {
               {{ product.price }}
             </strong>
 
-            <span v-if="product.oldPrice" class="old-price">
+            <span
+              v-if="product.oldPrice"
+              class="old-price"
+            >
               {{ product.oldPrice }}
             </span>
 
-            <span v-if="product.badge" class="discount-badge">
+            <span
+              v-if="product.badge"
+              class="discount-badge"
+            >
               {{ product.badge }}
             </span>
 
@@ -202,29 +251,50 @@ function buyNow() {
 
           <div class="section-divider"></div>
 
-          <!-- COLOR AND SIZE -->
+          <!-- PRODUCT OPTIONS -->
           <div class="option-grid">
 
-            <div v-if="product.colors?.length" class="option-group">
+            <!-- COLOR -->
+            <div
+              v-if="product.colors?.length"
+              class="option-group"
+            >
+
               <label>Color</label>
 
               <div class="color-options">
+
                 <button
                   v-for="color in product.colors"
                   :key="color"
                   class="color-option"
-                  :class="{ active: selectedColor === color }"
-                  :style="{ backgroundColor: color }"
+                  :class="{
+                    active: selectedColor === color
+                  }"
+                  :style="{
+                    backgroundColor: color
+                  }"
+                  :aria-label="`Select color ${color}`"
                   @click="selectedColor = color"
                 ></button>
+
               </div>
+
             </div>
 
-            <div v-if="product.sizes?.length" class="option-group">
+            <!-- SIZE -->
+            <div
+              v-if="product.sizes?.length"
+              class="option-group"
+            >
+
               <label>Size</label>
 
               <select v-model="selectedSize">
-                <option value="" disabled>Select Size</option>
+                <option value="" disabled>
+                  Select Size
+                </option>
+
                 <option
                   v-for="size in product.sizes"
                   :key="size"
@@ -233,13 +303,22 @@ function buyNow() {
                   {{ size }}
                 </option>
               </select>
+
             </div>
 
-            <div v-if="product.memories?.length" class="option-group">
+            <!-- MEMORY -->
+            <div
+              v-if="product.memories?.length"
+              class="option-group"
+            >
+
               <label>Memory</label>
 
               <select v-model="selectedMemory">
-                <option value="" disabled>Select Memory</option>
+                <option value="" disabled>
+                  Select Memory
+                </option>
+
                 <option
                   v-for="memory in product.memories"
                   :key="memory"
@@ -247,14 +326,24 @@ function buyNow() {
                 >
                   {{ memory }}
                 </option>
+
               </select>
+
             </div>
 
-            <div v-if="product.storages?.length" class="option-group">
+            <!-- STORAGE -->
+            <div
+              v-if="product.storages?.length"
+              class="option-group"
+            >
+
               <label>Storage</label>
 
               <select v-model="selectedStorage">
-                <option value="" disabled>Select Storage</option>
+                <option value="" disabled>
+                  Select Storage
+                </option>
+
                 <option
                   v-for="storage in product.storages"
                   :key="storage"
@@ -262,32 +351,53 @@ function buyNow() {
                 >
                   {{ storage }}
                 </option>
+
               </select>
+
             </div>
 
           </div>
 
-          <!-- PURCHASE BUTTONS -->
+          <!-- PURCHASE ACTIONS -->
           <div class="purchase-row">
 
+            <!-- QUANTITY -->
             <div class="quantity-control">
-              <button @click="decreaseQuantity">
+
+              <button
+                @click="decreaseQuantity"
+                aria-label="Decrease quantity"
+              >
                 <i class="fa-solid fa-minus"></i>
               </button>
 
-              <span>{{ String(quantity).padStart(2, '0') }}</span>
+              <span>
+                {{ String(quantity).padStart(2, '0') }}
+              </span>
 
-              <button @click="increaseQuantity">
+              <button
+                @click="increaseQuantity"
+                aria-label="Increase quantity"
+              >
                 <i class="fa-solid fa-plus"></i>
               </button>
+
             </div>
 
-            <button class="add-cart-button" @click="addToCart">
+            <!-- ADD TO CART -->
+            <button
+              class="add-cart-button"
+              @click="addToCart"
+            >
               ADD TO CART
               <i class="fa-solid fa-cart-shopping"></i>
             </button>
 
-            <button class="buy-now-button" @click="buyNow">
+            <!-- BUY NOW -->
+            <button
+              class="buy-now-button"
+              @click="buyNow"
+            >
               BUY NOW
             </button>
 
@@ -296,28 +406,36 @@ function buyNow() {
           <!-- SECONDARY ACTIONS -->
           <div class="secondary-actions">
 
-            <button @click="emit('wishlist', product)">
+            <button
+              @click="emit('wishlist', product)"
+            >
               <i class="fa-regular fa-heart"></i>
               Add to Wishlist
             </button>
 
-            <button @click="emit('compare', product)">
+            <button
+              @click="emit('compare', product)"
+            >
               <i class="fa-solid fa-arrows-rotate"></i>
               Add to Compare
             </button>
 
             <div class="share-actions">
+
               <span>Share product:</span>
+
               <i class="fa-regular fa-copy"></i>
               <i class="fa-brands fa-facebook"></i>
               <i class="fa-brands fa-twitter"></i>
               <i class="fa-brands fa-pinterest-p"></i>
+
             </div>
 
           </div>
 
           <!-- PAYMENT -->
           <div class="payment-section">
+
             <p>100% Guarantee Safe Checkout</p>
 
             <div class="payment-icons">
@@ -328,58 +446,106 @@ function buyNow() {
               <span>AMEX</span>
               <span>JCB</span>
             </div>
+
           </div>
 
         </div>
+
       </div>
+
     </div>
+
   </div>
 </template>
 
 <style scoped>
+
+/* =========================
+   OVERLAY
+========================= */
+
 .quick-view-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
+
   background: rgba(0, 0, 0, 0.80);
+
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 30px;
+
+  padding: 20px;
   overflow-y: auto;
+  box-sizing: border-box;
 }
+
+/* =========================
+   MODAL
+========================= */
 
 .quick-view-modal {
   position: relative;
+
   width: 100%;
-  max-width: 1200px;
+  max-width: 1000px;
+  max-height: 90vh;
+  overflow-y: auto;
+
   background: #ffffff;
   border-radius: 3px;
-  padding: 34px;
+
+  padding: 26px;
   margin: auto;
+
+  box-sizing: border-box;
 }
+
+/* CLOSE BUTTON */
 
 .close-button {
   position: absolute;
-  top: 0;
-  right: -64px;
-  width: 44px;
-  height: 44px;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
   border: none;
   border-radius: 50%;
+
   background: #263238;
-  color: white;
-  font-size: 20px;
+  color: #ffffff;
+
+  font-size: 17px;
   cursor: pointer;
+
+  transition: 0.25s ease;
 }
+
+.close-button:hover {
+  background: #fa8232;
+  transform: rotate(90deg);
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
 
 .quick-view-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 30px;
 }
 
-/* GALLERY */
+/* =========================
+   GALLERY
+========================= */
 
 .gallery-section {
   min-width: 0;
@@ -387,13 +553,17 @@ function buyNow() {
 
 .main-image {
   width: 100%;
-  height: 400px;
+  height: 330px;
+
   border: 1px solid #e5e5e5;
   border-radius: 3px;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+
+  padding: 15px;
+  box-sizing: border-box;
 }
 
 .main-image img {
@@ -405,8 +575,8 @@ function buyNow() {
 .thumbnail-wrapper {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 7px;
+  margin-top: 15px;
 }
 
 .thumbnail-list {
@@ -419,9 +589,11 @@ function buyNow() {
 .thumbnail {
   flex: 1;
   min-width: 0;
-  height: 78px;
+  height: 65px;
+
   border: 1px solid #e5e5e5;
-  background: white;
+  background: #ffffff;
+
   padding: 5px;
   cursor: pointer;
 }
@@ -437,17 +609,22 @@ function buyNow() {
 }
 
 .gallery-arrow {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+
   border: none;
   border-radius: 50%;
+
   background: #fa8232;
-  color: white;
+  color: #ffffff;
+
   cursor: pointer;
 }
 
-/* DETAILS */
+/* =========================
+   DETAILS
+========================= */
 
 .details-section {
   min-width: 0;
@@ -457,9 +634,10 @@ function buyNow() {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  font-size: 12px;
-  margin-bottom: 10px;
+  gap: 6px;
+
+  font-size: 11px;
+  margin-bottom: 8px;
 }
 
 .stars {
@@ -477,18 +655,21 @@ function buyNow() {
 }
 
 .product-name {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 1.5;
+
   color: #191c1f;
-  margin-bottom: 14px;
+
+  margin: 0 35px 12px 0;
 }
 
 .product-information {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  font-size: 12px;
+  gap: 8px;
+
+  font-size: 11px;
   color: #77878f;
 }
 
@@ -500,77 +681,95 @@ function buyNow() {
   color: #2db224;
 }
 
+/* =========================
+   PRICE
+========================= */
+
 .price-section {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
-  margin: 22px 0;
+  gap: 8px;
+
+  margin: 16px 0;
 }
 
 .current-price {
-  font-size: 23px;
+  font-size: 21px;
   color: #2da5e7;
 }
 
 .old-price {
-  font-size: 15px;
+  font-size: 13px;
   color: #929fa5;
   text-decoration: line-through;
 }
 
 .discount-badge {
-  padding: 5px 9px;
+  padding: 4px 8px;
+
   background: #efd33d;
   color: #191c1f;
-  font-size: 12px;
+
+  font-size: 11px;
   font-weight: 600;
 }
 
 .section-divider {
   height: 1px;
   background: #e5e5e5;
-  margin-bottom: 22px;
+  margin-bottom: 17px;
 }
 
-/* OPTIONS */
+/* =========================
+   OPTIONS
+========================= */
 
 .option-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px 20px;
-  margin-bottom: 28px;
+  gap: 14px 16px;
+
+  margin-bottom: 20px;
 }
 
 .option-group label {
   display: block;
-  font-size: 13px;
+
+  font-size: 12px;
   color: #191c1f;
-  margin-bottom: 8px;
+
+  margin-bottom: 7px;
 }
 
 .option-group select {
   width: 100%;
-  height: 39px;
-  padding: 0 12px;
+  height: 35px;
+
+  padding: 0 10px;
+
   border: 1px solid #e5e5e5;
-  background: white;
+  background: #ffffff;
+
   color: #5f6c72;
-  font-size: 12px;
+  font-size: 11px;
+
   outline: none;
 }
 
 .color-options {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
 }
 
 .color-option {
-  width: 34px;
-  height: 34px;
-  border: 3px solid white;
+  width: 29px;
+  height: 29px;
+
+  border: 3px solid #ffffff;
   outline: 1px solid #d9d9d9;
+
   border-radius: 50%;
   cursor: pointer;
 }
@@ -579,43 +778,52 @@ function buyNow() {
   outline: 2px solid #fa8232;
 }
 
-/* PURCHASE */
+/* =========================
+   PURCHASE
+========================= */
 
 .purchase-row {
   display: flex;
   align-items: stretch;
-  gap: 12px;
+  gap: 9px;
 }
 
 .quantity-control {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  width: 140px;
+
+  width: 115px;
   flex-shrink: 0;
-  height: 47px;
+  height: 40px;
+
   border: 1px solid #e5e5e5;
 }
 
 .quantity-control button {
   border: none;
   background: transparent;
+
   cursor: pointer;
   color: #191c1f;
+  font-size: 11px;
 }
 
 .quantity-control span {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .add-cart-button {
   flex: 1;
-  height: 47px;
+  height: 40px;
+
   border: none;
   background: #fa8232;
-  color: white;
-  font-size: 13px;
+  color: #ffffff;
+
+  font-size: 11px;
   font-weight: 700;
+
   cursor: pointer;
 }
 
@@ -624,43 +832,52 @@ function buyNow() {
 }
 
 .add-cart-button i {
-  margin-left: 8px;
+  margin-left: 6px;
 }
 
 .buy-now-button {
-  height: 47px;
-  padding: 0 22px;
+  height: 40px;
+  padding: 0 16px;
+
   border: 1px solid #fa8232;
-  background: white;
+  background: #ffffff;
   color: #fa8232;
-  font-size: 13px;
+
+  font-size: 11px;
   font-weight: 700;
+
   cursor: pointer;
 }
 
 .buy-now-button:hover {
   background: #fa8232;
-  color: white;
+  color: #ffffff;
 }
 
-/* SECONDARY ACTIONS */
+/* =========================
+   SECONDARY ACTIONS
+========================= */
 
 .secondary-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
-  margin: 20px 0 27px;
+  gap: 15px;
+
+  margin: 16px 0 20px;
 }
 
 .secondary-actions button {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+
   border: none;
   background: transparent;
+
   color: #5f6c72;
-  font-size: 12px;
+  font-size: 11px;
+
   cursor: pointer;
 }
 
@@ -671,57 +888,66 @@ function buyNow() {
 .share-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+
   margin-left: auto;
+
   color: #5f6c72;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .share-actions i {
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-/* PAYMENT */
+.share-actions i:hover {
+  color: #fa8232;
+}
+
+/* =========================
+   PAYMENT
+========================= */
 
 .payment-section {
   border: 1px solid #e5e5e5;
-  padding: 15px;
+  padding: 12px;
 }
 
 .payment-section p {
-  font-size: 12px;
+  font-size: 11px;
   color: #191c1f;
-  margin-bottom: 12px;
+
+  margin: 0 0 9px;
 }
 
 .payment-icons {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 
 .payment-icons span {
   padding: 4px 6px;
+
   background: #edf4f8;
   color: #355b78;
-  font-size: 9px;
+
+  font-size: 8px;
   font-weight: 700;
 }
 
-/* RESPONSIVE */
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (max-width: 1000px) {
   .quick-view-content {
-    gap: 25px;
+    gap: 22px;
   }
 
   .main-image {
-    height: 320px;
-  }
-
-  .close-button {
-    right: 0;
-    top: -52px;
+    height: 290px;
   }
 
   .purchase-row {
@@ -729,35 +955,38 @@ function buyNow() {
   }
 
   .add-cart-button {
-    min-width: 150px;
+    min-width: 130px;
   }
 }
 
 @media (max-width: 700px) {
   .quick-view-overlay {
-    padding: 55px 15px 20px;
+    padding: 15px;
     align-items: flex-start;
   }
 
   .quick-view-modal {
-    padding: 20px;
+    max-height: none;
+    padding: 18px;
+    margin: 25px auto;
   }
 
   .quick-view-content {
     grid-template-columns: 1fr;
-    gap: 25px;
+    gap: 22px;
   }
 
   .main-image {
-    height: 280px;
+    height: 250px;
   }
 
   .thumbnail {
-    height: 60px;
+    height: 55px;
   }
 
   .product-name {
-    font-size: 17px;
+    font-size: 16px;
+    margin-right: 30px;
   }
 
   .purchase-row {
@@ -779,4 +1008,19 @@ function buyNow() {
     margin-left: 0;
   }
 }
+
+@media (max-width: 400px) {
+  .product-information {
+    grid-template-columns: 1fr;
+  }
+
+  .secondary-actions {
+    gap: 12px;
+  }
+
+  .share-actions {
+    flex-wrap: wrap;
+  }
+}
+
 </style>

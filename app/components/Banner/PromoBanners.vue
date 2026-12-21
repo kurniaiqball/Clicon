@@ -3,7 +3,7 @@
   <section class="promo-banners">
     <div class="promo-container">
 
-      <!-- APPLE HOMEPOD -->
+     
       <div class="promo-card apple-card">
 
         <div class="promo-text">
@@ -32,7 +32,7 @@
 
       </div>
 
-      <!-- XIAOMI MI 11 ULTRA -->
+     
       <div class="promo-card xiaomi-card">
 
         <div class="promo-text">

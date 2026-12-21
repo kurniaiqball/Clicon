@@ -1,6 +1,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
+import ProductQuickView from './ProductQuickView.vue';
 
 const products = [
   {
@@ -135,12 +136,15 @@ const updateCountdown = () => {
   }
 
   const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+
   const hours = Math.floor(
     (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
   );
+
   const minutes = Math.floor(
     (distance % (1000 * 60 * 60)) / (1000 * 60)
   );
+
   const seconds = Math.floor(
     (distance % (1000 * 60)) / 1000
   );
@@ -190,11 +194,27 @@ const isFavorite = (product) => {
 
 const addToCart = (product) => {
   cartCount.value++;
-  console.log('Produk ditambahkan ke keranjang:', product.name);
+
+  console.log(
+    'Produk ditambahkan ke keranjang:',
+    product.name
+  );
 };
 
+// OPEN QUICK VIEW
 const openQuickView = (product) => {
   selectedProduct.value = product;
+};
+
+// ADD TO CART FROM QUICK VIEW
+const handleQuickViewAddToCart = (product) => {
+  addToCart(product);
+  selectedProduct.value = null;
+};
+
+// CLOSE QUICK VIEW
+const closeQuickView = () => {
+  selectedProduct.value = null;
 };
 </script>
 
@@ -305,96 +325,66 @@ const openQuickView = (product) => {
 
         </div>
 
-        
-        
-<!-- PRODUCT ACTIONS -->
-<div
-  class="deal-actions"
-  :class="{ 'featured-actions': index === 0 }"
->
-  <!-- WISHLIST -->
-  <button
-    class="action-btn wishlist-btn"
-    :class="{ active: isFavorite(product) }"
-    title="Add to Wishlist"
-    @click.stop="toggleFavorite(product)"
-  >
-    <i :class="isFavorite(product) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
-  </button>
+        <!-- PRODUCT ACTIONS -->
+        <div
+          class="deal-actions"
+          :class="{ 'featured-actions': index === 0 }"
+        >
 
-  <!-- ADD TO CART -->
-  <button
-    v-if="index === 0"
-    class="action-btn add-cart-btn"
-    @click.stop="addToCart(product)"
-  >
-    <i class="fa-solid fa-cart-shopping"></i>
-    <span>ADD TO CART</span>
-  </button>
+          <!-- WISHLIST -->
+          <button
+            class="action-btn wishlist-btn"
+            :class="{ active: isFavorite(product) }"
+            title="Add to Wishlist"
+            @click.stop="toggleFavorite(product)"
+          >
+            <i
+              :class="isFavorite(product)
+                ? 'fa-solid fa-heart'
+                : 'fa-regular fa-heart'"
+            ></i>
+          </button>
 
-  <button
-    v-else
-    class="action-btn cart-icon-btn"
-    title="Add to Cart"
-    @click.stop="addToCart(product)"
-  >
-    <i class="fa-solid fa-cart-shopping"></i>
-  </button>
+          <!-- ADD TO CART -->
+          <button
+            v-if="index === 0"
+            class="action-btn add-cart-btn"
+            @click.stop="addToCart(product)"
+          >
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>ADD TO CART</span>
+          </button>
 
-  <!-- QUICK VIEW -->
-  <button
-    class="action-btn view-btn"
-    title="Quick View"
-    @click.stop="openQuickView(product)"
-  >
-    <i class="fa-regular fa-eye"></i>
-  </button>
-</div>
+          <button
+            v-else
+            class="action-btn cart-icon-btn"
+            title="Add to Cart"
+            @click.stop="addToCart(product)"
+          >
+            <i class="fa-solid fa-cart-shopping"></i>
+          </button>
 
+          <!-- QUICK VIEW -->
+          <button
+            class="action-btn view-btn"
+            title="Quick View"
+            @click.stop="openQuickView(product)"
+          >
+            <i class="fa-regular fa-eye"></i>
+          </button>
+
+        </div>
 
       </div>
 
     </div>
 
-    <!-- QUICK VIEW MODAL -->
-    <div
-      v-if="selectedProduct"
-      class="quick-view-overlay"
-      @click.self="selectedProduct = null"
-    >
-
-      <div class="quick-view-modal">
-
-        <button
-          class="quick-view-close"
-          @click="selectedProduct = null"
-        >
-          ×
-        </button>
-
-        <img
-          :src="selectedProduct.image"
-          :alt="selectedProduct.name"
-        />
-
-        <h3>
-          {{ selectedProduct.name }}
-        </h3>
-
-        <p>
-          {{ selectedProduct.price }}
-        </p>
-
-        <button
-          class="shop-button"
-          @click="addToCart(selectedProduct)"
-        >
-          🛒 ADD TO CART
-        </button>
-
-      </div>
-
-    </div>
+    <!-- SHARED PRODUCT QUICK VIEW -->
+    <ProductQuickView
+      :product="selectedProduct"
+      @close="closeQuickView"
+      @add-to-cart="handleQuickViewAddToCart"
+    />
 
   </section>
 </template>
@@ -722,17 +712,26 @@ const openQuickView = (product) => {
   background: #e96c20;
 }
 
-/* FEATURED XBOX ACTIONS */
+.cart-icon-btn {
+  background: #ffffff;
+}
+
+/* =========================
+   XBOX ACTION BUTTONS
+========================= */
 
 .featured-actions {
   position: relative;
   top: auto;
   left: auto;
   transform: none;
+
   width: 100%;
   margin-top: auto;
+
   display: flex;
   gap: 5px;
+
   opacity: 1;
   visibility: visible;
 }
@@ -757,73 +756,6 @@ const openQuickView = (product) => {
 }
 
 .featured-actions .add-cart-btn:hover {
-  background: #e96c20;
-}
-
-/* =========================
-   QUICK VIEW MODAL
-========================= */
-
-.quick-view-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.quick-view-modal {
-  position: relative;
-  width: 100%;
-  max-width: 450px;
-  padding: 25px;
-  background: #ffffff;
-  border-radius: 5px;
-  text-align: center;
-}
-
-.quick-view-modal img {
-  width: 100%;
-  height: 220px;
-  object-fit: contain;
-}
-
-.quick-view-modal h3 {
-  margin: 15px 0;
-  font-size: 18px;
-}
-
-.quick-view-modal p {
-  color: #2484c2;
-  font-weight: 700;
-}
-
-.quick-view-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  border: none;
-  background: transparent;
-  font-size: 25px;
-  cursor: pointer;
-}
-
-.shop-button {
-  margin-top: 18px;
-  padding: 11px 18px;
-  border: none;
-  background: #fa8232;
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.25s ease;
-}
-
-.shop-button:hover {
   background: #e96c20;
 }
 

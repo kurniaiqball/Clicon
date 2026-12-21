@@ -406,7 +406,7 @@ const currentLanguage = () => {
 
               <!-- VIEW CART -->
               <NuxtLink
-                to="/cart"
+               
                 class="cart-view-button"
                 @click="showCart = false"
               >

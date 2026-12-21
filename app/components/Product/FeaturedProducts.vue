@@ -1,6 +1,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import ProductQuickView from './ProductQuickView.vue'
 
 const activeCategory = ref('All Product')
 
@@ -109,6 +110,18 @@ const filteredProducts = computed(() => {
 const selectCategory = (category) => {
   activeCategory.value = category
 }
+
+// QUICK VIEW
+const selectedProduct = ref(null)
+
+const openQuickView = (product) => {
+  selectedProduct.value = product
+}
+
+const handleQuickViewAddToCart = (product) => {
+  console.log('Produk ditambahkan ke keranjang:', product.name)
+  selectedProduct.value = null
+}
 </script>
 
 <template>
@@ -117,12 +130,8 @@ const selectCategory = (category) => {
 
       <!-- PROMO BANNER -->
       <div class="featured-promo">
-
         <div class="promo-content">
-
-          <span class="promo-label">
-            COMPUTER & ACCESSORIES
-          </span>
+          <span class="promo-label">COMPUTER & ACCESSORIES</span>
 
           <h2>32% Discount</h2>
 
@@ -137,7 +146,6 @@ const selectCategory = (category) => {
             SHOP NOW
             <i class="fa-solid fa-arrow-right"></i>
           </button>
-
         </div>
 
         <img
@@ -145,7 +153,6 @@ const selectCategory = (category) => {
           alt="Computer and accessories"
           class="promo-image"
         />
-
       </div>
 
       <!-- FEATURED PRODUCTS -->
@@ -153,11 +160,9 @@ const selectCategory = (category) => {
 
         <!-- HEADER -->
         <div class="featured-header">
-
           <h2>Featured Products</h2>
 
           <div class="featured-tabs">
-
             <button
               v-for="category in categories"
               :key="category"
@@ -171,9 +176,7 @@ const selectCategory = (category) => {
               Browse All Product
               <i class="fa-solid fa-arrow-right"></i>
             </a>
-
           </div>
-
         </div>
 
         <!-- PRODUCT GRID -->
@@ -185,7 +188,6 @@ const selectCategory = (category) => {
             class="featured-card"
           >
 
-            <!-- PRODUCT IMAGE -->
             <div class="featured-image">
 
               <span
@@ -196,14 +198,9 @@ const selectCategory = (category) => {
                 {{ product.badge }}
               </span>
 
-              <img
-                :src="product.image"
-                :alt="product.name"
-              />
+              <img :src="product.image" :alt="product.name" />
 
-              <!-- PRODUCT ACTIONS -->
               <div class="featured-actions">
-
                 <button title="Wishlist">
                   <i class="fa-regular fa-heart"></i>
                 </button>
@@ -212,15 +209,16 @@ const selectCategory = (category) => {
                   <i class="fa-solid fa-cart-shopping"></i>
                 </button>
 
-                <button title="Quick View">
+                <button
+                  title="Quick View"
+                  @click.stop="openQuickView(product)"
+                >
                   <i class="fa-regular fa-eye"></i>
                 </button>
-
               </div>
 
             </div>
 
-            <!-- PRODUCT INFORMATION -->
             <div class="featured-info">
 
               <div class="product-rating">
@@ -231,196 +229,118 @@ const selectCategory = (category) => {
               <h3>{{ product.name }}</h3>
 
               <div class="product-price">
-
-                <span
-                  v-if="product.oldPrice"
-                  class="old-price"
-                >
+                <span v-if="product.oldPrice" class="old-price">
                   {{ product.oldPrice }}
                 </span>
 
                 {{ product.price }}
-
               </div>
 
             </div>
-
           </div>
 
         </div>
 
       </div>
 
+      <!-- SHARED PRODUCT QUICK VIEW -->
+      <ProductQuickView
+        :product="selectedProduct"
+        @close="selectedProduct = null"
+        @add-to-cart="handleQuickViewAddToCart"
+      />
+
     </div>
   </section>
 </template>
 
 <style scoped>
-/* MAIN SECTION */
-/* MAIN SECTION */
 .featured-section {
   width: 100%;
-  padding: 35px 0;
+  padding: 35px 20px;
   background: #ffffff;
-  box-sizing: border-box;
 }
 
-/* CONTAINER 1200PX */
 .featured-container {
-  width: 100%;
   max-width: 1200px;
-  padding: 0 20px;
-  margin: 0 auto;
-  box-sizing: border-box;
-
+  margin: auto;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 18px;
-  align-items: stretch;
+  grid-template-columns: 250px 1fr;
+  gap: 20px;
 }
-/* =========================
-   PROMO BANNER
-========================= */
 
+/* PROMO BANNER */
 .featured-promo {
   position: relative;
-  width: 100%;
-  min-width: 0;
   min-height: 390px;
-
   overflow: hidden;
-
-  background: #F3DE6D;
-
+  background: linear-gradient(180deg, #f5e879, #f7df55);
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
 }
 
 .promo-content {
-  width: 100%;
-  padding: 20px 10px 0;
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  text-align: center;
-
   position: relative;
   z-index: 2;
+  padding: 25px 18px 0;
+  text-align: center;
 }
 
 .promo-label {
-  display: block;
-  width: 100%;
-
   font-size: 9px;
   font-weight: 700;
-  line-height: 1.4;
-
   color: #a45d22;
-
-  margin-bottom: 8px;
 }
 
 .promo-content h2 {
-  display: block;
-  width: 100%;
-
-  font-size: 22px;
-  line-height: 1.15;
-  font-weight: 700;
-
+  font-size: 25px;
+  margin: 7px 0;
   color: #191c1f;
-
-  margin: 0 0 8px;
 }
 
 .promo-content p {
-  font-size: 10px;
-  line-height: 1.5;
-
+  font-size: 12px;
   color: #555;
-
-  margin: 0 0 12px;
+  margin-bottom: 14px;
 }
 
 .promo-countdown {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-
-  gap: 4px;
-
-  font-size: 8px;
+  gap: 5px;
+  font-size: 9px;
 }
 
 .promo-countdown strong {
-  background: #ffffff;
-  color: #191c1f;
-
+  background: white;
   padding: 5px;
-
   font-size: 8px;
-  font-weight: 600;
-
-  white-space: nowrap;
 }
 
 .shop-now {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  margin-top: 17px;
-  padding: 11px 18px;
-
+  margin-top: 18px;
+  padding: 12px 22px;
   background: #fa8232;
-  color: #ffffff;
-
+  color: white;
   border: none;
-
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-
   cursor: pointer;
-  transition: 0.3s;
-}
-
-.shop-now:hover {
-  background: #e66c20;
 }
 
 .shop-now i {
-  font-size: 11px;
+  margin-left: 7px;
 }
 
 .promo-image {
-  display: block;
-
   width: 100%;
-  height: 240px;
-
-  margin-top: auto;
-  padding: 0 5px 8px;
-
-  box-sizing: border-box;
-
+  height: 185px;
   object-fit: contain;
-  object-position: center bottom;
-   background: #F3DE6D;
-  
+  margin-top: auto;
 }
 
-/* =========================
-   FEATURED HEADER
-========================= */
-
+/* FEATURED HEADER */
 .featured-content {
   min-width: 0;
 }
@@ -429,41 +349,29 @@ const selectCategory = (category) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   gap: 15px;
-
   margin-bottom: 15px;
 }
 
 .featured-header h2 {
   font-size: 19px;
-  font-weight: 600;
-
   color: #191c1f;
-
   white-space: nowrap;
-  margin: 0;
 }
 
 .featured-tabs {
   display: flex;
   align-items: center;
-
   gap: 13px;
 }
 
 .featured-tabs button {
   border: none;
   background: none;
-
   color: #666;
-
   font-size: 10px;
-
   cursor: pointer;
-
   padding: 8px 0;
-
   white-space: nowrap;
 }
 
@@ -474,9 +382,7 @@ const selectCategory = (category) => {
 
 .browse-products {
   color: #fa8232;
-
   font-size: 10px;
-
   text-decoration: none;
   white-space: nowrap;
 }
@@ -485,53 +391,38 @@ const selectCategory = (category) => {
   margin-left: 5px;
 }
 
-/* =========================
-   PRODUCT GRID
-========================= */
-
+/* PRODUCT GRID */
 .featured-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-
   gap: 12px;
 }
 
 .featured-card {
   min-width: 0;
-
   border: 1px solid #e5e5e5;
-  background: #ffffff;
-
+  background: white;
   transition: 0.3s;
 }
 
 .featured-card:hover {
   border-color: #fa8232;
-
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
-/* PRODUCT IMAGE */
-
 .featured-image {
   height: 135px;
-
   position: relative;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 12px;
-  box-sizing: border-box;
 }
 
 .featured-image > img {
   width: 100%;
   height: 100%;
-
   object-fit: contain;
-
   transition: 0.3s;
 }
 
@@ -539,20 +430,14 @@ const selectCategory = (category) => {
   transform: scale(1.05);
 }
 
-/* PRODUCT BADGE */
-
 .product-badge {
   position: absolute;
-
   top: 7px;
   left: 7px;
-
   z-index: 2;
-
   padding: 4px 7px;
-
   font-size: 8px;
-  color: #ffffff;
+  color: white;
 }
 
 .hot {
@@ -572,21 +457,15 @@ const selectCategory = (category) => {
   background: #28a745;
 }
 
-/* PRODUCT ACTIONS */
-
+/* ACTIONS */
 .featured-actions {
   position: absolute;
-
   bottom: 12px;
   left: 50%;
-
   transform: translate(-50%, 10px);
-
   display: flex;
   gap: 5px;
-
   opacity: 0;
-
   transition: 0.3s;
 }
 
@@ -598,29 +477,19 @@ const selectCategory = (category) => {
 .featured-actions button {
   width: 32px;
   height: 32px;
-
   border: none;
   border-radius: 50%;
-
-  background: #ffffff;
+  background: white;
   color: #191c1f;
-
   cursor: pointer;
 }
 
 .featured-actions button:hover {
   background: #fa8232;
-  color: #ffffff;
+  color: white;
 }
 
-.featured-actions button i {
-  font-size: 14px;
-}
-
-/* =========================
-   PRODUCT INFORMATION
-========================= */
-
+/* PRODUCT INFO */
 .featured-info {
   padding: 5px 10px 12px;
 }
@@ -628,16 +497,13 @@ const selectCategory = (category) => {
 .product-rating {
   display: flex;
   align-items: center;
-
   gap: 5px;
-
   font-size: 9px;
   color: #999;
 }
 
 .stars {
   color: #fa8232;
-
   letter-spacing: -1px;
   font-size: 12px;
 }
@@ -645,40 +511,29 @@ const selectCategory = (category) => {
 .featured-info h3 {
   font-size: 10px;
   line-height: 1.5;
-
   font-weight: 400;
   color: #191c1f;
-
   height: 30px;
-
   overflow: hidden;
-
   margin: 5px 0;
 }
 
 .product-price {
   color: #2da5e9;
-
   font-size: 11px;
   font-weight: 500;
 }
 
 .old-price {
   color: #999;
-
   text-decoration: line-through;
-
   margin-right: 5px;
 }
 
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 1100px) {
+/* RESPONSIVE */
+@media (max-width: 1000px) {
   .featured-container {
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: 210px 1fr;
   }
 
   .featured-header {
@@ -697,24 +552,15 @@ const selectCategory = (category) => {
   }
 
   .featured-promo {
-    min-height: 320px;
-  }
-
-  .promo-image {
-    height: 160px;
+    min-height: 300px;
   }
 
   .featured-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .featured-header {
-    gap: 10px;
-  }
 }
 
-
-
+@media (max-width: 480px) {
   .featured-tabs {
     gap: 10px;
   }
@@ -723,9 +569,5 @@ const selectCategory = (category) => {
   .browse-products {
     font-size: 9px;
   }
-
-  .featured-image {
-    height: 125px;
-  }
-
+}
 </style>

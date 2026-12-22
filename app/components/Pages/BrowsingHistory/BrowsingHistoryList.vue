@@ -1,254 +1,219 @@
 
 <script setup>
-const historyGroups = [
-  {
-    date: '17 OCT, 2020',
-    products: [
-      {
-        name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-        image: '/images/products/oppo.png',
-        rating: 5,
-        reviews: 738,
-        price: '$70',
-        badge: 'HOT',
-        badgeType: 'hot'
-      },
-      {
-        name: 'Samsung Electronics Samsung Galaxy S21 5G',
-        image: '/images/products/hp2.png',
-        rating: 5,
-        reviews: 519,
-        price: '$2,300'
-      },
-      {
-        name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6...)',
-        image: '/images/products/ac.png',
-        rating: 5,
-        reviews: 429,
-        price: '$360',
-        badge: 'BEST DEALS',
-        badgeType: 'best'
-      },
-      {
-        name: 'Portable Washing Machine, 11lbs capacity Model 18NFM...',
-        image: '/images/products/set.png',
-        rating: 4,
-        reviews: 816,
-        price: '$80'
-      }
-    ]
+import { computed } from 'vue'
+
+// =========================
+// RECEIVE API DATA
+// =========================
+
+const props = defineProps({
+  products: {
+    type: Array,
+    default: () => []
   },
-  {
-    date: '17 OCT, 2020',
-    products: [
-      {
-        name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6...)',
-        image: '/images/products/headset.png',
-        rating: 4,
-        reviews: 994,
-        price: '$360',
-        badge: 'BEST DEALS',
-        badgeType: 'best'
-      },
-      {
-        name: 'Portable Washing Machine, 11lbs capacity Model 18NFM...',
-        image: '/images/products/set.png',
-        rating: 5,
-        reviews: 798,
-        price: '$80'
-      },
-      {
-        name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-        image: '/images/products/keyboard.png',
-        rating: 5,
-        reviews: 1000,
-        price: '$70',
-        badge: 'HOT',
-        badgeType: 'hot'
-      }
-    ]
+  loading: {
+    type: Boolean,
+    default: false
   },
-  {
-    date: '24 MAY, 2020',
-    products: [
-      {
-        name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6...)',
-        image: '/images/products/headset.png',
-        rating: 4,
-        reviews: 994,
-        price: '$360',
-        badge: 'BEST DEALS',
-        badgeType: 'best'
-      },
-      {
-        name: 'Portable Washing Machine, 11lbs capacity Model 18NFM...',
-        image: '/images/products/set.png',
-        rating: 5,
-        reviews: 798,
-        price: '$80'
-      },
-      {
-        name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-        image: '/images/products/keyboard.png',
-        rating: 5,
-        reviews: 1000,
-        price: '$70',
-        badge: 'HOT',
-        badgeType: 'hot'
-      },
-      {
-        name: 'Dell Optiplex 7000x7480 All-in-One Computer Monitor',
-        image: '/images/products/print.png',
-        rating: 5,
-        reviews: 492,
-        price: '$250'
-      },
-      {
-        name: 'Samsung Electronics Samsung Galaxy S21 5G',
-        image: '/images/products/cctv.png',
-        rating: 4,
-        reviews: 740,
-        price: '$2,300',
-        badge: 'SOLD OUT',
-        badgeType: 'sold'
-      }
-    ]
-  },
-  {
-    date: '21 SEP, 2020',
-    products: [
-      {
-        name: 'Wired Over-Ear Gaming Headphones with USB',
-        image: '/images/products/drone.png',
-        rating: 5,
-        reviews: 647,
-        price: '$1,500'
-      },
-      {
-        name: 'Polaroid 57-Inch Photo/Video Tripod with Deluxe Tripod Ca...',
-        image: '/images/products/tv.png',
-        rating: 4,
-        reviews: 787,
-        price: '$1,200',
-        oldPrice: '$1,600',
-        badge: '25% OFF',
-        badgeType: 'discount'
-      },
-      {
-        name: 'Dell Optiplex 7000x7480 All-in-One Computer Monitor',
-        image: '/images/products/print.png',
-        rating: 5,
-        reviews: 492,
-        price: '$250'
-      },
-      {
-        name: 'Polaroid 57-Inch Photo/Video Tripod with Deluxe Tripod Ca...',
-        image: '/images/products/mesincuci.png',
-        rating: 4,
-        reviews: 423,
-        price: '$1,200',
-        oldPrice: '$1,600',
-        badge: '25% OFF',
-        badgeType: 'discount'
-      }
-    ]
-  },
-  {
-    date: '22 OCT, 2020',
-    products: [
-      {
-        name: '4K UHD LED Smart TV with Chromecast Built-in',
-        image: '/images/products/webcam.png',
-        rating: 4,
-        reviews: 555,
-        price: '$220',
-        badge: 'SALE',
-        badgeType: 'sale'
-      }
-    ]
+  error: {
+    type: String,
+    default: null
   }
-]
+})
+
+// =========================
+// FORMAT PRICE
+// =========================
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(price)
+}
+
+// =========================
+// FORMAT DATE
+// =========================
+
+const formatDate = (date) => {
+  if (!date) return 'DATE UNAVAILABLE'
+
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'DATE UNAVAILABLE'
+  }
+
+  return parsedDate
+    .toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })
+    .toUpperCase()
+}
+
+// =========================
+// GROUP PRODUCTS BY UPDATED DATE
+// =========================
+
+const historyGroups = computed(() => {
+  const groups = {}
+
+  props.products.forEach((product) => {
+    const updatedAt = product.meta?.updatedAt
+    const dateLabel = formatDate(updatedAt)
+
+    if (!groups[dateLabel]) {
+      groups[dateLabel] = {
+        date: dateLabel,
+        products: []
+      }
+    }
+
+    groups[dateLabel].products.push(product)
+  })
+
+  return Object.values(groups)
+})
+
+// =========================
+// GET REVIEW COUNT
+// =========================
+
+const getReviewCount = (product) => {
+  return product.reviews?.length || 0
+}
+
+// =========================
+// GET PRODUCT BADGE
+// =========================
+
+const getBadge = (product) => {
+  if (product.discountPercentage >= 20) {
+    return {
+      text: `${Math.round(product.discountPercentage)}% OFF`,
+      type: 'discount'
+    }
+  }
+
+  if (product.rating >= 4.8) {
+    return {
+      text: 'HOT',
+      type: 'hot'
+    }
+  }
+
+  return null
+}
 </script>
 
 <template>
   <section class="browsing-history-list">
 
-    <div
-      v-for="(group, groupIndex) in historyGroups"
-      :key="groupIndex"
-      class="history-group"
-    >
+    <!-- LOADING -->
+    <div v-if="loading && products.length === 0" class="list-message">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <span>Loading products...</span>
+    </div>
 
-      <!-- DATE HEADER -->
-      <div class="history-date">
-        <span>{{ group.date }}</span>
-      </div>
+    <!-- ERROR -->
+    <div v-else-if="error && products.length === 0" class="list-message error">
+      {{ error }}
+    </div>
 
-      <!-- PRODUCT GRID -->
-      <div class="history-products">
+    <!-- EMPTY DATA -->
+    <div v-else-if="historyGroups.length === 0" class="list-message">
+      No products found.
+    </div>
 
-        <div
-          v-for="(product, productIndex) in group.products"
-          :key="productIndex"
-          class="history-product"
-        >
+    <!-- HISTORY GROUPS -->
+    <template v-else>
 
-          <!-- BADGE -->
-          <div class="product-badge-wrapper">
-            <span
-              v-if="product.badge"
-              class="product-badge"
-              :class="product.badgeType"
-            >
-              {{ product.badge }}
-            </span>
-          </div>
+      <div
+        v-for="(group, groupIndex) in historyGroups"
+        :key="group.date"
+        class="history-group"
+      >
 
-          <!-- IMAGE -->
-          <div class="product-image">
-            <img
-              :src="product.image"
-              :alt="product.name"
-            >
-          </div>
+        <!-- DATE HEADER -->
+        <div class="history-date">
+          <span>{{ group.date }}</span>
+        </div>
 
-          <!-- RATING -->
-          <div class="product-rating">
+        <!-- PRODUCT GRID -->
+        <div class="history-products">
 
-            <div class="rating-stars">
-              <i
-                v-for="star in 5"
-                :key="star"
-                class="fa-solid fa-star"
-                :class="{ inactive: star > product.rating }"
-              ></i>
+          <div
+            v-for="product in group.products"
+            :key="product.id"
+            class="history-product"
+          >
+
+            <!-- BADGE -->
+            <div class="product-badge-wrapper">
+              <span
+                v-if="getBadge(product)"
+                class="product-badge"
+                :class="getBadge(product).type"
+              >
+                {{ getBadge(product).text }}
+              </span>
             </div>
 
-            <span>({{ product.reviews }})</span>
+            <!-- IMAGE -->
+            <div class="product-image">
+              <img
+                :src="product.thumbnail"
+                :alt="product.title"
+                loading="lazy"
+              >
+            </div>
 
-          </div>
+            <!-- RATING -->
+            <div class="product-rating">
 
-          <!-- PRODUCT NAME -->
-          <p class="product-name">
-            {{ product.name }}
-          </p>
+              <div class="rating-stars">
+                <i
+                  v-for="star in 5"
+                  :key="star"
+                  class="fa-solid fa-star"
+                  :class="{
+                    inactive: star > Math.round(product.rating || 0)
+                  }"
+                ></i>
+              </div>
 
-          <!-- PRICE -->
-          <div class="product-price">
-            <span
-              v-if="product.oldPrice"
-              class="old-price"
-            >
-              {{ product.oldPrice }}
-            </span>
+              <span>({{ getReviewCount(product) }})</span>
 
-            <span>{{ product.price }}</span>
+            </div>
+
+            <!-- PRODUCT NAME -->
+            <p class="product-name">
+              {{ product.title }}
+            </p>
+
+            <!-- PRICE -->
+            <div class="product-price">
+              <span>{{ formatPrice(product.price) }}</span>
+            </div>
+
           </div>
 
         </div>
 
       </div>
 
+    </template>
+
+    <!-- LOADING MORE -->
+    <div
+      v-if="loading && products.length > 0"
+      class="loading-more"
+    >
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      Loading more products...
     </div>
 
   </section>
@@ -395,6 +360,32 @@ const historyGroups = [
   text-decoration: line-through;
 }
 
+/* LOADING & EMPTY MESSAGE */
+.list-message {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #929fa5;
+  font-size: 13px;
+}
+
+.list-message.error {
+  color: #ee5858;
+}
+
+.loading-more {
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #929fa5;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
 @media (max-width: 900px) {
   .history-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));

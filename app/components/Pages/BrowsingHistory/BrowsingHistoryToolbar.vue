@@ -2,9 +2,17 @@
 <script setup>
 import { ref } from 'vue'
 
+// =========================
+// STATE
+// =========================
+
 const searchQuery = ref('')
 const selectedDate = ref('')
 const browsingEnabled = ref(true)
+
+// =========================
+// EMIT EVENTS
+// =========================
 
 const emit = defineEmits([
   'search',
@@ -12,16 +20,29 @@ const emit = defineEmits([
   'toggle'
 ])
 
+// =========================
+// SEARCH
+// =========================
+
 const handleSearch = () => {
   emit('search', searchQuery.value)
 }
+
+// =========================
+// DATE FILTER
+// =========================
 
 const handleDateChange = () => {
   emit('date-change', selectedDate.value)
 }
 
+// =========================
+// TOGGLE BROWSING HISTORY
+// =========================
+
 const toggleBrowsing = () => {
   browsingEnabled.value = !browsingEnabled.value
+
   emit('toggle', browsingEnabled.value)
 }
 </script>
@@ -35,16 +56,21 @@ const toggleBrowsing = () => {
       <h2>Browsing History</h2>
 
       <div class="toggle-wrapper">
-        <span>Turn Browsing History {{ browsingEnabled ? 'on' : 'off' }}</span>
+
+        <span>
+          Turn Browsing History {{ browsingEnabled ? 'on' : 'off' }}
+        </span>
 
         <button
           type="button"
           class="toggle-button"
           :class="{ enabled: browsingEnabled }"
+          :aria-pressed="browsingEnabled"
           @click="toggleBrowsing"
         >
           <span class="toggle-circle"></span>
         </button>
+
       </div>
 
     </div>
@@ -52,7 +78,9 @@ const toggleBrowsing = () => {
     <!-- SEARCH AND DATE -->
     <div class="toolbar-filters">
 
+      <!-- SEARCH -->
       <div class="search-box">
+
         <i class="fa-solid fa-magnifying-glass"></i>
 
         <input
@@ -61,18 +89,20 @@ const toggleBrowsing = () => {
           placeholder="Search in browsing history"
           @input="handleSearch"
         >
+
       </div>
 
+      <!-- DATE FILTER -->
       <div class="date-box">
+
         <i class="fa-regular fa-calendar"></i>
 
         <input
           v-model="selectedDate"
-          type="text"
-          placeholder="DD/MM/YYYY"
-          onfocus="this.type='date'"
+          type="date"
           @change="handleDateChange"
         >
+
       </div>
 
     </div>
@@ -186,6 +216,7 @@ const toggleBrowsing = () => {
   color: #929fa5;
 }
 
+/* RESPONSIVE */
 @media (max-width: 600px) {
   .toolbar-header {
     align-items: flex-start;

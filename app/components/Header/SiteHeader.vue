@@ -1,6 +1,12 @@
-
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+// ==============================
+// DROPDOWN & POPUP
+// ==============================
 
 const showLanguage = ref(false)
 const showCurrency = ref(false)
@@ -8,8 +14,50 @@ const showSignIn = ref(false)
 const showPassword = ref(false)
 const showCart = ref(false)
 
+// ==============================
+// SIGN IN
+// ==============================
+
 const email = ref('')
 const password = ref('')
+
+// ==============================
+// SEARCH API
+// ==============================
+
+const searchKeyword = ref('')
+const isSearching = ref(false)
+
+const { searchProducts } = useProducts()
+
+const handleSearch = async () => {
+  const keyword = searchKeyword.value.trim()
+
+  if (!keyword || isSearching.value) return
+
+  isSearching.value = true
+
+  try {
+    await searchProducts(keyword)
+
+    showCart.value = false
+
+    await router.push({
+      path: '/search',
+      query: {
+        q: keyword
+      }
+    })
+  } catch (error) {
+    console.error('Gagal melakukan pencarian:', error)
+  } finally {
+    isSearching.value = false
+  }
+}
+
+// ==============================
+// LANGUAGE & CURRENCY
+// ==============================
 
 const selectedLanguage = ref('English')
 const selectedCurrency = ref('USD')
@@ -37,6 +85,10 @@ const currencies = [
   { label: 'Euro (EUR)', value: 'EUR' }
 ]
 
+// ==============================
+// SHOPPING CART
+// ==============================
+
 const cartItems = ref([
   {
     id: 1,
@@ -55,7 +107,10 @@ const cartItems = ref([
 ])
 
 const cartCount = computed(() => {
-  return cartItems.value.reduce((total, item) => total + item.quantity, 0)
+  return cartItems.value.reduce(
+    (total, item) => total + item.quantity,
+    0
+  )
 })
 
 const cartSubtotal = computed(() => {
@@ -70,21 +125,37 @@ const formatPrice = (price) => {
 }
 
 const removeCartItem = (id) => {
-  cartItems.value = cartItems.value.filter(item => item.id !== id)
+  cartItems.value = cartItems.value.filter(
+    item => item.id !== id
+  )
 }
+
+// ==============================
+// SELECT LANGUAGE
+// ==============================
 
 const selectLanguage = (value) => {
   selectedLanguage.value = value
   showLanguage.value = false
 }
 
+// ==============================
+// SELECT CURRENCY
+// ==============================
+
 const selectCurrency = (value) => {
   selectedCurrency.value = value
   showCurrency.value = false
 }
 
+// ==============================
+// CURRENT LANGUAGE
+// ==============================
+
 const currentLanguage = () => {
-  return languages.find(item => item.value === selectedLanguage.value)
+  return languages.find(
+    item => item.value === selectedLanguage.value
+  )
 }
 </script>
 
@@ -267,30 +338,42 @@ const currentLanguage = () => {
         </NuxtLink>
 
         <!-- SEARCH -->
-        <div class="search-box">
-          <input
-            type="text"
-            placeholder="Search for anything..."
-          />
+        <!-- SEARCH -->
+<form
+  class="search-box"
+  @submit.prevent="handleSearch"
+>
+  <input
+    v-model="searchKeyword"
+    type="text"
+    placeholder="Search for anything..."
+    :disabled="isSearching"
+  />
 
-          <button aria-label="Search">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="10.8"
-                cy="10.8"
-                r="6.8"
-                stroke="currentColor"
-                stroke-width="1.8"
-              />
-              <path
-                d="m16 16 5 5"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              />
-            </svg>
-          </button>
-        </div>
+  <button
+    type="submit"
+    aria-label="Search"
+    :disabled="isSearching || !searchKeyword.trim()"
+  >
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle
+        cx="10.8"
+        cy="10.8"
+        r="6.8"
+        stroke="currentColor"
+        stroke-width="1.8"
+      />
+
+      <path
+        d="m16 16 5 5"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>
+</form>
+           
 
         <!-- HEADER ACTIONS -->
         <div class="header-actions">
@@ -840,6 +923,12 @@ button {
   border-radius: 3px;
   padding: 0 12px 0 16px;
 }
+
+.search-box button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 
 .search-box input {
   flex: 1;

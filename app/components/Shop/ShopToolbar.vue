@@ -1,14 +1,45 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+
+// =========================
+// PROPS
+// =========================
+
+const props = defineProps({
+  selectedSort: {
+    type: String,
+    default: 'Most Popular'
+  }
+})
+
+// =========================
+// EMIT
+// =========================
+
+const emit = defineEmits([
+  'update:selectedSort',
+  'search'
+])
+
+// =========================
+// SEARCH
+// =========================
 
 const searchQuery = ref('')
-const selectedSort = ref('Most Popular')
 
-const activeFilters = ref([
-  'Electronics Devices',
-  '5 Star Rating'
-])
+const searchProducts = () => {
+  emit('search', searchQuery.value.trim())
+}
+
+// =========================
+// SORT
+// =========================
+
+const selectedSort = computed({
+  get: () => props.selectedSort,
+  set: (value) => emit('update:selectedSort', value)
+})
 
 const sortOptions = [
   'Most Popular',
@@ -18,6 +49,15 @@ const sortOptions = [
   'Price: High to Low',
   'Top Rated'
 ]
+
+// =========================
+// ACTIVE FILTERS
+// =========================
+
+const activeFilters = ref([
+  'Electronics Devices',
+  '5 Star Rating'
+])
 
 // Hapus filter
 const removeFilter = (filter) => {
@@ -30,12 +70,8 @@ const removeFilter = (filter) => {
 const clearFilters = () => {
   activeFilters.value = []
 }
-
-// Pencarian
-const searchProducts = () => {
-  console.log('Search product:', searchQuery.value)
-}
 </script>
+
 
 <template>
   <div class="shop-toolbar">

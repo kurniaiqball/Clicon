@@ -1,18 +1,32 @@
 
 <script setup>
+import { computed } from 'vue'
+
 import ProductGallery from './ProductGallery.vue'
 import ProductInformation from './ProductInformation.vue'
 import ProductTabs from './ProductTabs.vue'
 import RelatedProducts from './RelatedProducts.vue'
+
+const route = useRoute()
+
+const { getProductDetail } = useProducts()
+
+const productId = computed(() => route.params.id)
+
+const {
+  data: product,
+  pending,
+  error
+} = await useAsyncData(
+  () => `product-detail-${productId.value}`,
+  () => getProductDetail(productId.value)
+)
 </script>
 
 <template>
   <main class="product-detail-page">
 
-    <!-- =========================
-         BREADCRUMB
-    ========================== -->
-
+    <!-- BREADCRUMB -->
     <section class="breadcrumb">
       <div class="container">
 
@@ -32,51 +46,67 @@ import RelatedProducts from './RelatedProducts.vue'
 
         <i class="fa-solid fa-chevron-right"></i>
 
-        <span>Electronics Devices</span>
+        <span>{{ product?.category || 'Product' }}</span>
 
         <i class="fa-solid fa-chevron-right"></i>
 
         <span class="current-page">
-          Macbook Pro
+          {{ product?.title || 'Product Detail' }}
         </span>
 
       </div>
     </section>
 
-    <!-- =========================
-         PRODUCT MAIN CONTENT
-    ========================== -->
-
+    <!-- PRODUCT MAIN CONTENT -->
     <section class="container product-main">
 
-      <!-- PRODUCT GALLERY -->
-      <ProductGallery />
-
-      <!-- PRODUCT INFORMATION -->
-      <ProductInformation />
-
-    </section>
-
-    <!-- =========================
-         PRODUCT DESCRIPTION
-    ========================== -->
-
-    <section class="container product-tabs">
-
-      <ProductTabs />
-
-    </section>
-
-    <!-- =========================
-         RELATED PRODUCTS
-    ========================== -->
-
-    <section class="container related-products">
-
-      <div class="related-placeholder">
-        <RelatedProducts/>
+      <!-- LOADING -->
+      <div
+        v-if="pending"
+        class="api-message"
+      >
+        Loading product...
       </div>
 
+      <!-- ERROR -->
+      <div
+        v-else-if="error"
+        class="api-message error"
+      >
+        Failed to load product. Please try again.
+      </div>
+
+      <!-- PRODUCT CONTENT -->
+      <template v-else-if="product">
+
+        <ProductGallery
+          :product="product"
+        />
+
+        <ProductInformation
+          :product="product"
+        />
+
+      </template>
+
+    </section>
+
+    <!-- PRODUCT DESCRIPTION -->
+    <section
+      v-if="product"
+      class="container product-tabs"
+    >
+      <ProductTabs />
+    </section>
+
+    <!-- RELATED PRODUCTS -->
+    <section
+      v-if="product"
+      class="container related-products"
+    >
+      <div class="related-placeholder">
+        <RelatedProducts />
+      </div>
     </section>
 
   </main>
@@ -165,7 +195,24 @@ import RelatedProducts from './RelatedProducts.vue'
   align-items: start;
 }
 
+/* =========================
+   API MESSAGE
+========================= */
 
+.api-message {
+  grid-column: 1 / -1;
+
+  padding: 40px 20px;
+
+  text-align: center;
+
+  color: #5f6c72;
+  font-size: 14px;
+}
+
+.api-message.error {
+  color: #ee5858;
+}
 
 /* =========================
    PRODUCT TABS

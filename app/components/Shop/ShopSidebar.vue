@@ -1,27 +1,49 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+
+
 
 // =========================
-// CATEGORY
+// CATEGORY FROM API
 // =========================
 
-const selectedCategory = ref('Electronics Devices')
+const config = useRuntimeConfig()
 
-const categories = [
-  'Electronics Devices',
-  'Computer & Laptop',
-  'Computer Accessories',
-  'SmartPhone',
-  'Headphone',
-  'Mobile Accessories',
-  'Gaming Console',
-  'Camera & Photo',
-  'TV & Homes Appliances',
-  'Watch & Accessories',
-  'GPS & Navigation',
-  'Wearable Technology'
-]
+const selectedCategory = ref('all')
+const categories = ref([])
+const categoryLoading = ref(false)
+const categoryError = ref(null)
+
+const emit = defineEmits(['category-change'])
+
+const getCategories = async () => {
+  try {
+    categoryLoading.value = true
+    categoryError.value = null
+
+    const data = await $fetch(
+      `${config.public.apiBase}/products/categories`
+    )
+
+    categories.value = data
+
+  } catch (error) {
+    console.error('Gagal mengambil kategori:', error)
+    categoryError.value = 'Gagal mengambil kategori.'
+  } finally {
+    categoryLoading.value = false
+  }
+}
+
+const selectCategory = (category) => {
+  selectedCategory.value = category
+  emit('category-change', category)
+}
+
+onMounted(() => {
+  getCategories()
+})
 
 // =========================
 // PRICE RANGE
@@ -114,39 +136,70 @@ const selectTag = (tag) => {
     <!-- =========================
          CATEGORY
     ========================== -->
-
     <section class="sidebar-section category-section">
 
-      <h3 class="section-title">
-        CATEGORY
-      </h3>
+  <h3 class="section-title">
+    CATEGORY
+  </h3>
 
-      <div class="category-list">
+  <div class="category-list">
 
-        <label
-          v-for="category in categories"
-          :key="category"
-          class="category-item"
-        >
+    <!-- ALL CATEGORIES -->
+    <label class="category-item">
+      <input
+        type="radio"
+        name="shop-category"
+        value="all"
+        :checked="selectedCategory === 'all'"
+        @change="selectCategory('all')"
+      >
 
-          <input
-            type="radio"
-            name="shop-category"
-            :value="category"
-            v-model="selectedCategory"
-          >
+      <span class="custom-radio"></span>
 
-          <span class="custom-radio"></span>
+      <span class="category-name">
+        All Categories
+      </span>
+    </label>
 
-          <span class="category-name">
-            {{ category }}
-          </span>
+    <!-- LOADING -->
+    <p v-if="categoryLoading">
+      Loading categories...
+    </p>
 
-        </label>
+    <!-- ERROR -->
+    <p v-else-if="categoryError">
+      {{ categoryError }}
+    </p>
 
-      </div>
+    <!-- API CATEGORIES -->
+    <label
+      v-for="category in categories"
+      :key="category.slug"
+      class="category-item"
+    >
 
-    </section>
+      <input
+        type="radio"
+        name="shop-category"
+        :value="category.slug"
+        :checked="selectedCategory === category.slug"
+        @change="selectCategory(category.slug)"
+      >
+
+      <span class="custom-radio"></span>
+
+      <span class="category-name">
+        {{ category.name }}
+      </span>
+
+    </label>
+
+  </div>
+
+</section>
+    
+
+         
 
     <!-- =========================
          PRICE RANGE

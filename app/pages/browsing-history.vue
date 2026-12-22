@@ -1,5 +1,6 @@
-
 <script setup>
+import { ref, onMounted } from 'vue'
+
 import SiteHeader from '~/components/Header/SiteHeader.vue'
 import SiteNavbar from '~/components/Navbar/SiteNavbar.vue'
 import SiteFooter from '~/components/Footer/SiteFooter.vue'
@@ -10,21 +11,124 @@ import BrowsingHistoryToolbar from '~/components/Pages/BrowsingHistory/BrowsingH
 import BrowsingHistoryList from '~/components/Pages/BrowsingHistory/BrowsingHistoryList.vue'
 import BrowsingHistoryPagination from '~/components/Pages/BrowsingHistory/BrowsingHistoryPagination.vue'
 
+// Mengambil fungsi API
+const { getProducts, searchProducts } = useProducts()
+
+// STATE
+const products = ref([])
+const totalProducts = ref(0)
+
+const currentPage = ref(1)
+const limit = 12
+
+const selectedDate = ref('')
+const searchQuery = ref('')
+
+const browsingEnabled = ref(true)
+
+const loading = ref(false)
+const error = ref(null)
+
+// MENGAMBIL DATA PRODUK
+const fetchProducts = async (loadMore = false) => {
+  if (!browsingEnabled.value) return
+
+  try {
+    loading.value = true
+    error.value = null
+
+    const skip = (currentPage.value - 1) * limit
+
+    // Filter tanggal
+    let modifiedAfter = ''
+    let modifiedBefore = ''
+
+    if (selectedDate.value) {
+      modifiedAfter = `${selectedDate.value}T00:00:00+07:00`
+      modifiedBefore = `${selectedDate.value}T23:59:59+07:00`
+    }
+
+    let data
+
+    // Jika kolom pencarian diisi
+    if (searchQuery.value.trim()) {
+      data = await searchProducts(
+        searchQuery.value,
+        modifiedAfter,
+        modifiedBefore
+      )
+    } else {
+      // Jika kolom pencarian kosong
+      data = await getProducts(
+        limit,
+        skip,
+        'rating',
+        'desc',
+        modifiedAfter,
+        modifiedBefore
+      )
+    }
+
+    // Memasukkan data produk
+    if (loadMore) {
+      products.value = [...products.value, ...data.products]
+    } else {
+      products.value = data.products
+    }
+
+    totalProducts.value = data.total
+
+  } catch (err) {
+    console.error('Gagal mengambil browsing history:', err)
+    error.value = 'Gagal mengambil data produk.'
+  } finally {
+    loading.value = false
+  }
+}
+
+// SEARCH
 const handleSearch = (value) => {
-  console.log('Search:', value)
+  searchQuery.value = value
+  currentPage.value = 1
+
+  fetchProducts()
 }
 
+// FILTER TANGGAL
 const handleDateChange = (value) => {
-  console.log('Selected date:', value)
+  selectedDate.value = value
+  currentPage.value = 1
+
+  fetchProducts()
 }
 
+// TOGGLE BROWSING HISTORY
 const handleToggle = (value) => {
-  console.log('Browsing history:', value)
+  browsingEnabled.value = value
+
+  if (value) {
+    currentPage.value = 1
+    fetchProducts()
+  } else {
+    products.value = []
+    totalProducts.value = 0
+  }
 }
 
+// LOAD MORE
 const handleLoadMore = () => {
-  console.log('Load more browsing history')
+  if (loading.value) return
+  if (products.value.length >= totalProducts.value) return
+
+  currentPage.value++
+
+  fetchProducts(true)
 }
+
+// LOAD DATA PERTAMA KALI
+onMounted(() => {
+  fetchProducts()
+})
 </script>
 
 <template>
@@ -83,7 +187,11 @@ const handleLoadMore = () => {
           @toggle="handleToggle"
         />
 
-        <BrowsingHistoryList />
+        <BrowsingHistoryList
+          :products="products"
+          :loading="loading"
+          :error="error"
+        />
 
         <BrowsingHistoryPagination
           @load-more="handleLoadMore"

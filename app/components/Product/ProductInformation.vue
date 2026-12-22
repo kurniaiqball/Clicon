@@ -1,6 +1,14 @@
 
+
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+
+const props = defineProps({
+  product: {
+    type: Object,
+    default: null
+  }
+})
 
 const selectedColor = ref('Space Gray')
 const selectedSize = ref('16GB / 512GB')
@@ -25,7 +33,36 @@ const sizes = [
   '16GB / 1TB',
   '32GB / 1TB'
 ]
+
+const formattedPrice = computed(() => {
+  return `$${Number(props.product?.price || 0).toFixed(2)}`
+})
+
+const oldPrice = computed(() => {
+  const price = Number(props.product?.price || 0)
+  const discount = Number(props.product?.discountPercentage || 0)
+
+  if (!discount) return null
+
+  const originalPrice = price / (1 - discount / 100)
+
+  return `$${originalPrice.toFixed(2)}`
+})
+
+const discountLabel = computed(() => {
+  return `${Math.round(props.product?.discountPercentage || 0)}% OFF`
+})
+
+const rating = computed(() => {
+  return Number(props.product?.rating || 0)
+})
+
+const stockStatus = computed(() => {
+  return props.product?.availabilityStatus || 'Unknown'
+})
 </script>
+
+
 
 <template>
   <section class="product-information">
@@ -33,56 +70,87 @@ const sizes = [
     <!-- PRODUCT RATING -->
     <div class="product-rating">
       <div class="stars">
-        <i class="fa-solid fa-star"></i>
-        <i class="fa-solid fa-star"></i>
-        <i class="fa-solid fa-star"></i>
-        <i class="fa-solid fa-star"></i>
-        <i class="fa-solid fa-star-half-stroke"></i>
+        <i
+          v-for="star in 5"
+          :key="star"
+          :class="
+            star <= Math.floor(rating)
+              ? 'fa-solid fa-star'
+              : star - rating < 1
+                ? 'fa-solid fa-star-half-stroke'
+                : 'fa-regular fa-star'
+          "
+        ></i>
       </div>
 
-      <span class="rating-value">4.7 Star Rating</span>
-      <span class="review-count">(21,671 User feedback)</span>
+      <span class="rating-value">
+        {{ rating.toFixed(1) }} Star Rating
+      </span>
+
+      <span class="review-count">
+        ({{ product?.reviews?.length || 0 }} User feedback)
+      </span>
     </div>
 
     <!-- PRODUCT NAME -->
     <h1 class="product-name">
-      MacBook Pro
+      {{ product?.title }}
     </h1>
 
     <!-- PRODUCT DETAILS -->
     <div class="product-details">
-      
-        <div class="detail-item">
-        <span class="detail-label">SKU:</span>
-        <span>MBP-2026-001</span>
-      </div>
 
+      <div class="detail-item">
+        <span class="detail-label">SKU:</span>
+        <span>{{ product?.sku || '-' }}</span>
+      </div>
 
       <div class="detail-item">
         <span class="detail-label">Availability:</span>
-        <span class="available">
-          
-          In Stock
+
+        <span
+          class="available"
+          :style="{
+            color: product?.stock > 0 ? '#2db224' : '#ee5858'
+          }"
+        >
+          {{ stockStatus }}
         </span>
       </div>
 
-        <div class="detail-item">
+      <div class="detail-item">
         <span class="detail-label">Brand:</span>
-        <span>Apple</span>
+        <span>{{ product?.brand || '-' }}</span>
       </div>
 
       <div class="detail-item">
         <span class="detail-label">Category:</span>
-        <span>Electronics Devices</span>
+        <span>{{ product?.category }}</span>
       </div>
 
     </div>
 
     <!-- PRICE -->
     <div class="product-price">
-      <span class="current-price">$1,699.00</span>
-      <span class="old-price">$1,899.00</span>
-      <span class="discount">10% OFF</span>
+
+      <span class="current-price">
+        {{ formattedPrice }}
+      </span>
+
+      <span
+        v-if="oldPrice"
+        class="old-price"
+      >
+        {{ oldPrice }}
+      </span>
+
+      <span
+        v-if="product?.discountPercentage"
+        class="discount"
+      >
+        {{ discountLabel }}
+      </span>
+
     </div>
 
     <!-- COLOR AND SIZE -->
@@ -114,7 +182,10 @@ const sizes = [
       <div class="option-group">
         <h3>Memory & Storage</h3>
 
-        <select v-model="selectedSize" class="size-select">
+        <select
+          v-model="selectedSize"
+          class="size-select"
+        >
           <option
             v-for="size in sizes"
             :key="size"
@@ -130,12 +201,18 @@ const sizes = [
     <!-- ACTION BUTTONS -->
     <div class="product-actions">
 
-      <button class="add-cart-button" type="button">
+      <button
+        class="add-cart-button"
+        type="button"
+      >
         ADD TO CART
         <i class="fa-solid fa-cart-shopping"></i>
       </button>
 
-      <button class="buy-button" type="button">
+      <button
+        class="buy-button"
+        type="button"
+      >
         BUY NOW
       </button>
 
@@ -143,6 +220,7 @@ const sizes = [
 
     <!-- EXTRA ACTIONS -->
     <div class="extra-actions">
+
       <button type="button">
         <i class="fa-regular fa-heart"></i>
         Add to Wishlist
@@ -152,10 +230,12 @@ const sizes = [
         <i class="fa-solid fa-arrow-right-arrow-left"></i>
         Add to Compare
       </button>
+
     </div>
 
     <!-- SHARE -->
     <div class="share-product">
+
       <span>Share product:</span>
 
       <div class="share-icons">
@@ -164,10 +244,12 @@ const sizes = [
         <i class="fa-brands fa-pinterest-p"></i>
         <i class="fa-brands fa-linkedin-in"></i>
       </div>
+
     </div>
 
   </section>
 </template>
+
 
 <style scoped>
 

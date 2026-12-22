@@ -11,5 +11,11 @@ export default defineNuxtConfig({
   css: [
     '~/assets/css/main.css',
     '@fortawesome/fontawesome-free/css/all.min.css'
-  ]
+  ],
+
+  runtimeConfig: {
+    public: {
+      apiBase: 'https://dummyjson.com'
+    }
+  }
 })

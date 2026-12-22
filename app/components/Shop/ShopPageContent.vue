@@ -1,10 +1,199 @@
 
 <script setup>
+import { computed, ref } from 'vue'
+
 import ShopSidebar from './ShopSidebar.vue'
 import ShopToolbar from './ShopToolbar.vue'
 import ShopProductGrid from './ShopProductGrid.vue'
 import ShopPagination from './ShopPagination.vue'
+
+// =========================
+// API
+// =========================
+
+const config = useRuntimeConfig()
+const { getProducts, searchProducts } = useProducts()
+
+// =========================
+// SEARCH STATE
+// =========================
+
+const searchQuery = ref('')
+
+const handleSearch = (keyword) => {
+  searchQuery.value = keyword
+  currentPage.value = 1
+}
+
+// =========================
+// CATEGORY STATE
+// =========================
+
+const selectedCategory = ref('all')
+
+const handleCategoryChange = (category) => {
+  selectedCategory.value = category
+  searchQuery.value = ''
+  currentPage.value = 1
+}
+
+const currentCategoryName = computed(() => {
+  if (searchQuery.value) {
+    return `Search: ${searchQuery.value}`
+  }
+
+  if (selectedCategory.value === 'all') {
+    return 'All Categories'
+  }
+
+  return selectedCategory.value
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+})
+
+// =========================
+// SORT STATE
+// =========================
+
+const selectedSort = ref('Most Popular')
+
+const sortMapping = {
+  'Most Popular': {
+    sortBy: 'rating',
+    order: 'desc'
+  },
+
+  'Latest': {
+    sortBy: 'id',
+    order: 'desc'
+  },
+
+  'Oldest': {
+    sortBy: 'id',
+    order: 'asc'
+  },
+
+  'Price: Low to High': {
+    sortBy: 'price',
+    order: 'asc'
+  },
+
+  'Price: High to Low': {
+    sortBy: 'price',
+    order: 'desc'
+  },
+
+  'Top Rated': {
+    sortBy: 'rating',
+    order: 'desc'
+  }
+}
+
+// =========================
+// PAGINATION STATE
+// =========================
+
+const limit = 12
+const currentPage = ref(1)
+
+const skip = computed(() => {
+  return (currentPage.value - 1) * limit
+})
+
+// =========================
+// SORT PARAMETERS
+// =========================
+
+const sortParams = computed(() => {
+  return sortMapping[selectedSort.value]
+})
+
+// =========================
+// FETCH PRODUCTS
+// =========================
+
+const {
+  data: productData,
+  pending,
+  error
+} = await useAsyncData(
+  'shop-products',
+  () => {
+
+    // Jika sedang melakukan pencarian
+    if (searchQuery.value) {
+      return searchProducts(
+        searchQuery.value,
+        limit,
+        skip.value,
+        sortParams.value.sortBy,
+        sortParams.value.order
+      )
+    }
+
+    // Jika memilih All Categories
+    if (selectedCategory.value === 'all') {
+      return getProducts(
+        limit,
+        skip.value,
+        sortParams.value.sortBy,
+        sortParams.value.order
+      )
+    }
+
+    // Jika memilih kategori tertentu
+    return $fetch(
+      `${config.public.apiBase}/products/category/${selectedCategory.value}`,
+      {
+        query: {
+          limit,
+          skip: skip.value,
+          sortBy: sortParams.value.sortBy,
+          order: sortParams.value.order,
+          select: 'id,title,price,rating,thumbnail,discountPercentage,reviews,meta'
+        }
+      }
+    )
+  },
+  {
+    watch: [
+      currentPage,
+      selectedSort,
+      selectedCategory,
+      searchQuery
+    ]
+  }
+)
+
+// =========================
+// PRODUCT DATA
+// =========================
+
+const products = computed(() => {
+  return productData.value?.products || []
+})
+
+const totalProducts = computed(() => {
+  return productData.value?.total || 0
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(totalProducts.value / limit)
+})
+
+// =========================
+// CHANGE PAGE
+// =========================
+
+const changePage = (page) => {
+  if (page < 1 || page > totalPages.value) return
+
+  currentPage.value = page
+}
 </script>
+
+
 
 <template>
   <div class="shop-page">
@@ -33,7 +222,7 @@ import ShopPagination from './ShopPagination.vue'
         <i class="fa-solid fa-chevron-right separator"></i>
 
         <span class="current-page">
-          Electronics Devices
+          {{ currentCategoryName }}
         </span>
 
       </div>
@@ -45,20 +234,41 @@ import ShopPagination from './ShopPagination.vue'
 
         <!-- LEFT SIDEBAR -->
         <aside class="shop-sidebar">
-          <ShopSidebar />
+          <ShopSidebar @category-change="handleCategoryChange"/>
         </aside>
 
         <!-- RIGHT CONTENT -->
         <div class="shop-main">
 
           <!-- TOOLBAR -->
-          <ShopToolbar />
+  <ShopToolbar
+  v-model:selected-sort="selectedSort"
+  @search="handleSearch"
+/>
 
-          <!-- PRODUCT GRID -->
-          <ShopProductGrid />
+          
+          <!-- LOADING -->
+<div v-if="pending" class="api-message">
+  Loading products...
+</div>
+
+<!-- ERROR -->
+<div v-else-if="error" class="api-message error">
+  Failed to load products. Please try again.
+</div>
+
+<!-- PRODUCT GRID -->
+<ShopProductGrid
+  v-else
+  :products="products"
+/>
 
           <!-- PAGINATION -->
-          <ShopPagination />
+          <ShopPagination
+  :current-page="currentPage"
+  :total-pages="totalPages"
+  @change-page="changePage"
+/>
 
         </div>
 
@@ -193,6 +403,17 @@ import ShopPagination from './ShopPagination.vue'
     min-height: 42px;
     font-size: 11px;
   }
+}
+
+.api-message {
+  padding: 40px 20px;
+  text-align: center;
+  color: #5f6c72;
+  font-size: 14px;
+}
+
+.api-message.error {
+  color: #ee5858;
 }
 
 </style>

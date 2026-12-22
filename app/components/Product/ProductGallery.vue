@@ -1,13 +1,35 @@
 
 <script setup>
-const thumbnails = [
-  '/images/products/macbook.png',
-  '/images/products/macbook-2.png',
-  '/images/products/macbook-3.png',
-  '/images/products/macbook-4.png',
-  '/images/products/macbook-5.png',
-  '/images/products/macbook-6.png'
-]
+import { ref, watch, computed} from 'vue'
+
+const props = defineProps({
+  product: {
+    type: Object,
+    default: null
+  }
+})
+
+const selectedImage = ref('')
+
+const thumbnails = computed(() => {
+  if (!props.product) return []
+
+  return props.product.images?.length
+    ? props.product.images
+    : [props.product.thumbnail]
+})
+
+watch(
+  () => props.product,
+  (product) => {
+    selectedImage.value = product?.thumbnail || ''
+  },
+  { immediate: true }
+)
+
+const selectImage = (image) => {
+  selectedImage.value = image
+}
 </script>
 
 <template>
@@ -16,8 +38,9 @@ const thumbnails = [
     <!-- MAIN IMAGE -->
     <div class="main-image">
       <img
-        src="/images/products/macbook.png"
-        alt="MacBook Pro"
+        v-if="selectedImage"
+        :src="selectedImage"
+        :alt="product?.title || 'Product image'"
       >
     </div>
 
@@ -39,10 +62,12 @@ const thumbnails = [
           v-for="(image, index) in thumbnails"
           :key="index"
           class="thumbnail-item"
+          :class="{ active: selectedImage === image }"
+          @click="selectImage(image)"
         >
           <img
             :src="image"
-            alt="Product thumbnail"
+            :alt="`${product?.title} image ${index + 1}`"
           >
         </div>
       </div>
@@ -60,6 +85,7 @@ const thumbnails = [
 
   </section>
 </template>
+
 
 <style scoped>
 

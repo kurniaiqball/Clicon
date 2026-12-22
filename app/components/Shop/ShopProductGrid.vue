@@ -4,230 +4,47 @@ import { ref, computed } from 'vue'
 import ProductQuickView from '../Product/ProductQuickView.vue'
 
 // =========================
-// PRODUCT DATA
+// RECEIVE API DATA
 // =========================
 
-const products = ref([
-  {
-    id: 1,
-    name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-    image: '/images/products/oppo.png',
-    price: '$70',
-    rating: 4.5,
-    reviews: 738,
-    badge: 'HOT',
-    badgeClass: 'hot'
-  },
-  {
-    id: 2,
-    name: 'Samsung Electronics Samsung Galaxy S21 5G',
-    image: '/images/products/hp2.png',
-    price: '$2,300',
-    rating: 4.5,
-    reviews: 536
-  },
-  {
-    id: 3,
-    name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6)',
-    image: '/images/products/monitor2.png',
-    price: '$360',
-    rating: 4.5,
-    reviews: 423,
-    badge: 'BEST DEALS',
-    badgeClass: 'best-deals'
-  },
-  {
-    id: 4,
-    name: 'Portable Washing Machine, 11lbs capacity Model 18NFM',
-    image: '/images/products/headset.png',
-    price: '$80',
-    rating: 4,
-    reviews: 816
-  },
-  {
-    id: 5,
-    name: 'Wired Over-Ear Gaming Headphones with USB',
-    image: '/images/products/drone2.png',
-    price: '$1,500',
-    rating: 4.5,
-    reviews: 647
-  },
-  {
-    id: 6,
-    name: 'Polaroid 57-Inch Photo/Video Tripod with Deluxe Tripod Ca',
-    image: '/images/products/tv.png',
-    price: '$1,200',
-    oldPrice: '$1,600',
-    rating: 4,
-    reviews: 877,
-    badge: '25% OFF',
-    badgeClass: 'discount'
-  },
-  {
-    id: 7,
-    name: 'Dell Optiplex 7000x7480 All-in-One Computer Monitor',
-    image: '/images/products/monitor3.png',
-    price: '$250',
-    rating: 4.5,
-    reviews: 426
-  },
-  {
-    id: 8,
-    name: '4K UHD LED Smart TV with Chromecast Built-in',
-    image: '/images/products/hp.png',
-    price: '$220',
-    rating: 4.5,
-    reviews: 583,
-    badge: 'SALE',
-    badgeClass: 'sale'
-  },
-  {
-    id: 9,
-    name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6)',
-    image: '/images/products/set.png',
-    price: '$360',
-    rating: 4.5,
-    reviews: 994,
-    badge: 'BEST DEALS',
-    badgeClass: 'best-deals'
-  },
-  {
-    id: 10,
-    name: 'Portable Washing Machine, 11lbs capacity Model 18NFM',
-    image: '/images/products/headset.png',
-    price: '$80',
-    rating: 4.5,
-    reviews: 798
-  },
-  {
-    id: 11,
-    name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-    image: '/images/products/keyboard.png',
-    price: '$70',
-    rating: 4.5,
-    reviews: 600,
-    badge: 'HOT',
-    badgeClass: 'hot'
-  },
-  {
-    id: 12,
-    name: 'Dell Optiplex 7000x7480 All-in-One Computer Monitor',
-    image: '/images/products/print.png',
-    price: '$250',
-    rating: 4.5,
-    reviews: 492
-  },
-  {
-    id: 13,
-    name: 'Samsung Electronics Samsung Galaxy S21 5G',
-    image: '/images/products/cctv.png',
-    price: '$2,300',
-    rating: 4.5,
-    reviews: 740
-  },
-  {
-    id: 14,
-    name: '4K UHD LED Smart TV with Chromecast Built-in',
-    image: '/images/products/webcam.png',
-    price: '$220',
-    rating: 4,
-    reviews: 556,
-    badge: 'SALE',
-    badgeClass: 'sale'
-  },
-  {
-    id: 15,
-    name: 'Wired Over-Ear Gaming Headphones with USB',
-    image: '/images/products/print2.png',
-    price: '$1,500',
-    rating: 4.5,
-    reviews: 536
-  },
-  {
-    id: 16,
-    name: 'Polaroid 57-Inch Photo/Video Tripod with Deluxe Tripod Ca',
-    image: '/images/products/mesincuci.png',
-    price: '$1,200',
-    oldPrice: '$1,600',
-    rating: 4,
-    reviews: 423,
-    badge: '25% OFF',
-    badgeClass: 'discount'
-  },
-  {
-    id: 17,
-    name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-    image: '/images/products/monitor4.png',
-    price: '$70',
-    rating: 4.5,
-    reviews: 738,
-    badge: 'HOT',
-    badgeClass: 'hot'
-  },
-  {
-    id: 18,
-    name: 'Samsung Electronics Samsung Galaxy S21 5G',
-    image: '/images/products/hp2.png',
-    price: '$2,300',
-    rating: 4.5,
-    reviews: 536,
-    badge: 'BEST DEALS',
-    badgeClass: 'best-deals'
-  },
-  {
-    id: 19,
-    name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6)',
-    image: '/images/products/ac.png',
-    price: '$360',
-    rating: 4.5,
-    reviews: 423
-  },
-  {
-    id: 20,
-    name: 'Portable Washing Machine, 11lbs capacity Model 18NFM',
-    image: '/images/products/headset.png',
-    price: '$80',
-    rating: 4.5,
-    reviews: 816
-  },
-{
-  id: 21,
-  name: 'Amazon Basics High-Speed HDMI Cable (18 Gbps, 4K/6)',
-  image: '/images/products/hp3.png',
-  price: '$360',
-  rating: 4.5,
-  reviews: 994,
-  badge: 'BEST DEALS',
-  badgeClass: 'best-deals'
-},
-{
-  id: 22,
-  name: 'Dell Optiplex 7000x7480 All-in-One Computer Monitor',
-  image: '/images/products/laptop.png',
-  price: '$250',
-  rating: 4.5,
-  reviews: 492
-},
-{
-  id: 23,
-  name: 'Portable Washing Machine, 11lbs capacity Model 18NFM',
-  image: '/images/products/hp4.png',
-  price: '$80',
-  oldPrice: '$124',
-  rating: 4.5,
-  reviews: 798
-},
-{
-  id: 24,
-  name: 'TOZO T6 True Wireless Earbuds Bluetooth Headphones',
-  image: '/images/products/laptop2.png',
-  price: '$70',
-  rating: 4.5,
-  reviews: 600,
-  badge: 'HOT',
-  badgeClass: 'hot'
-}
-])
+const props = defineProps({
+  products: {
+    type: Array,
+    default: () => []
+  }
+})
+
+// =========================
+// NORMALIZE API DATA
+// =========================
+
+const displayedProducts = computed(() => {
+  return props.products.map(product => {
+    const discount = Number(product.discountPercentage || 0)
+
+    const oldPrice = discount > 0
+      ? product.price / (1 - discount / 100)
+      : null
+
+    return {
+      id: product.id,
+      name: product.title,
+      image: product.thumbnail,
+      price: `$${Number(product.price).toFixed(2)}`,
+      oldPrice: oldPrice
+        ? `$${oldPrice.toFixed(2)}`
+        : null,
+      rating: product.rating || 0,
+      reviews: product.reviews?.length || 0,
+      badge: discount >= 10
+        ? `${Math.round(discount)}% OFF`
+        : null,
+      badgeClass: discount >= 10
+        ? 'discount'
+        : ''
+    }
+  })
+})
 
 // =========================
 // QUICK VIEW
@@ -290,12 +107,7 @@ const addProductToCart = (product) => {
 // =========================
 
 const currentPage = ref(1)
-
 const totalPages = 6
-
-const displayedProducts = computed(() => {
-  return products.value
-})
 
 </script>
 
@@ -323,10 +135,16 @@ const displayedProducts = computed(() => {
         <!-- PRODUCT IMAGE -->
         <div class="product-image">
 
-          <img
-            :src="product.image"
-            :alt="product.name"
+          <NuxtLink
+            :to="`/product/${product.id}`"
+            class="product-image-link"
+            :aria-label="`Lihat detail ${product.name}`"
           >
+            <img
+              :src="product.image"
+              :alt="product.name"
+            >
+          </NuxtLink>
 
           <!-- PRODUCT ACTIONS -->
           <div class="product-actions">
@@ -373,7 +191,11 @@ const displayedProducts = computed(() => {
               <i
                 v-for="star in 5"
                 :key="star"
-                class="fa-solid fa-star"
+                :class="
+                  star <= Math.round(product.rating)
+                    ? 'fa-solid fa-star'
+                    : 'fa-regular fa-star'
+                "
               ></i>
             </div>
 
@@ -421,8 +243,6 @@ const displayedProducts = computed(() => {
 
   </section>
 </template>
-
-
 
 <style scoped>
 
@@ -516,6 +336,17 @@ const displayedProducts = computed(() => {
 
   overflow: hidden;
   margin-bottom: 8px;
+}
+
+/* IMAGE LINK */
+
+.product-image-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
 }
 
 .product-image img {
